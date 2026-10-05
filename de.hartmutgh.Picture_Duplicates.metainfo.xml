@@ -107,7 +107,8 @@
   </description>
 
   <categories>
-    <category>Pictures</category>
+     <category>Graphics</category>
+     <category>Utility</category>
   </categories>
 
   <metadata_license>CC0-1.0</metadata_license>
@@ -137,7 +138,6 @@
       </description>
     </release>
 
-  <releases>
     <release version="1.0.1" date="2026-09-14">
       <description>
       <p>Added: Calculated 'canny' value of an image to the picture database to speed up subsequent runs.</p>
