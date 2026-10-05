@@ -123,6 +123,21 @@
   <url type="homepage">https://.com/</url>
 
   <releases>
+    <release version="1.0.3" date="2026-10-05">
+      <description>
+        <p>Improved: Progress label width is adjusted to the longest text of the selected language</p>
+        <p xml:lang="de">Verbessert: 'Progress label' Breite wird jetzt an den längsten Text der ausgewählten Sprache angepasst</p>
+      </description>
+    </release>
+
+    <release version="1.0.2" date="2026-09-18">
+      <description>
+        <p>Corrected: New DB - column 'canny' was missing in 'Features' table</p>
+        <p xml:lang="de">Korrigiert: Neue DB - Spalte 'canny' fehlte in 'Features' Tabelle</p>
+      </description>
+    </release>
+
+  <releases>
     <release version="1.0.1" date="2026-09-14">
       <description>
       <p>Added: Calculated 'canny' value of an image to the picture database to speed up subsequent runs.</p>

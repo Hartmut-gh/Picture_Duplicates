@@ -337,6 +337,8 @@ private:
     QVector<float> computeCanny(const cv::Mat& image);
     float compareCanny(const QVector<float> &pic1, const QVector<float> &pic2);
 
+    void setProgressLabelWidth(QLabel *lbl);
+
     void updateLabel1Pos();
     void updateLabel2Pos();
     void updateLabel3Pos();

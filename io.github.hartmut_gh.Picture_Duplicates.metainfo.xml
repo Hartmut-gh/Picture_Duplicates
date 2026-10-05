@@ -213,6 +213,13 @@
   <url type="homepage">https://github.com/Hartmut-gh/Picture_Duplicates/</url>
 
   <releases>
+    <release version="1.0.3" date="2026-10-05">
+      <description>
+        <p>Improved: Progress label width is adjusted to the longest text of the selected language</p>
+        <p xml:lang="de">Verbessert: 'Progress label' Breite wird jetzt an den längsten Text der ausgewählten Sprache angepasst</p>
+      </description>
+    </release>
+
     <release version="1.0.2" date="2026-09-18">
       <description>
         <p>Corrected: New DB - column 'canny' was missing in 'Features' table</p>

@@ -114,6 +114,8 @@ MainWindow::MainWindow(QString v, QWidget *parent)
     volumeLabel->setFixedWidth(140);
     volumeLabel->setAlignment(Qt::AlignCenter);
 
+    setProgressLabelWidth(progressLabel);
+
     topLayout = new QHBoxLayout;
 
     // LINKS (Sets) - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -702,6 +704,49 @@ MainWindow::~MainWindow()
     //    delete ui;
 }
 */
+
+// -------------------------------------------------------------------------------------------------------------
+void MainWindow::setProgressLabelWidth(QLabel *lbl)
+{
+    int neededwidth = 0;
+
+    QFontMetrics fm(lbl->font());
+
+    lbl->setText(qtTrId("mainwindow.label.progressTask.readFileInfoFromDB"));
+    neededwidth = std::max(neededwidth, fm.horizontalAdvance(lbl->text()));
+
+    lbl->setText(qtTrId("mainwindow.label.progressTask.calculateORBetc"));
+    neededwidth = std::max(neededwidth, fm.horizontalAdvance(lbl->text()));
+
+    lbl->setText(qtTrId("mainwindow.label.progressTask.storeORBetc"));
+    neededwidth = std::max(neededwidth, fm.horizontalAdvance(lbl->text()));
+
+    lbl->setText(qtTrId("mainwindow.label.progressTask.preparePairing"));
+    neededwidth = std::max(neededwidth, fm.horizontalAdvance(lbl->text()));
+
+    lbl->setText(qtTrId("mainwindow.label.progressTask.readScores"));
+    neededwidth = std::max(neededwidth, fm.horizontalAdvance(lbl->text()));
+
+    lbl->setText(qtTrId("mainwindow.label.progressTask.calcScores"));
+    neededwidth = std::max(neededwidth, fm.horizontalAdvance(lbl->text()));
+
+    lbl->setText(qtTrId("mainwindow.label.progressTask.storeScores"));
+    neededwidth = std::max(neededwidth, fm.horizontalAdvance(lbl->text()));
+
+    lbl->setText(qtTrId("mainwindow.label.progressTask.removeDBentries"));
+    neededwidth = std::max(neededwidth, fm.horizontalAdvance(lbl->text()));
+
+    lbl->setText(qtTrId("mainwindow.label.progressTask.removeDBduplicates"));
+    neededwidth = std::max(neededwidth, fm.horizontalAdvance(lbl->text()));
+
+    lbl->setText(qtTrId("mainwindow.label.progressTask.shrinkDBfile"));
+    neededwidth = std::max(neededwidth, fm.horizontalAdvance(lbl->text()));
+
+    lbl->setText(qtTrId("mainwindow.label.progressTask.Idle"));
+    neededwidth = std::max(neededwidth, fm.horizontalAdvance(lbl->text()));
+
+    lbl->setFixedWidth(neededwidth + 10);
+}
 
 // -------------------------------------------------------------------------------------------------------------
 void MainWindow::closeEvent(QCloseEvent *event)
@@ -5380,6 +5425,7 @@ void MainWindow::changeEvent(QEvent *event)
         // ui->retranslateUi(this);
         retranslateUi();
         rebuildTree();
+        setProgressLabelWidth(progressLabel);
     }
     QMainWindow::changeEvent(event);
 }
