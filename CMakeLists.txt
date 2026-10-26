@@ -36,6 +36,8 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         duplicatemodel.h duplicatemodel.cpp
         imagebox.h imagebox.cpp
         nomanualparametersdialog.h nomanualparametersdialog.cpp nomanualparametersdialog.ui
+        excludepatternsdialog.h excludepatternsdialog.cpp
+
     )
 
     set(QM_FILES

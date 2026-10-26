@@ -60,6 +60,15 @@
         <translation>Set löschen</translation>
     </message>
 
+    <message id="mainwindow.button.ExclPattern">
+        <source/>
+        <translation>Ausschluss-Muster</translation>
+    </message>
+    <message id="mainwindow.button.RereadFolders">
+        <source/>
+        <translation>Verzeichnisse lesen</translation>
+    </message>
+
     <message id="mainwindow.button.findDupl">
         <source/>
         <translation>Finde Duplikate</translation>
@@ -683,6 +692,63 @@ Diese Programmversion wird damit nicht klar kommen.</translation>
      <message id="nomanualparametersdialog.radioButton.rbDesc">
         <source/>
         <translation>Absteigend</translation>
+     </message>
+</context>
+
+
+<!-- ===== excludepatternsdialog ===== -->
+<context>
+     <message id="excludepatternsdialog.title">
+        <source/>
+        <translation>Ausschluss-Muster</translation>
+     </message>
+
+     <message id="excludepatternsdialog.help">
+        <source/>
+        <translation>&lt;i&gt;Hinweis: &lt;b&gt;^&lt;/b&gt; kennzeichnet den Anfang einer Zeile, &lt;b&gt;$&lt;/b&gt; das Ende einer Zeile.&lt;/i&gt;</translation>
+     </message>
+
+     <message id="excludepatternsdialog.button.add">
+        <source/>
+        <translation>Hinzufügen</translation>
+     </message>
+     <message id="excludepatternsdialog.button.remove">
+        <source/>
+        <translation>Löschen</translation>
+     </message>
+     <message id="excludepatternsdialog.button.modify">
+        <source/>
+        <translation>Ändern</translation>
+     </message>
+
+     <message id="excludepatternsdialog.dialog.add.title">
+        <source/>
+        <translation>Muster hinzufügen</translation>
+     </message>
+     <message id="excludepatternsdialog.dialog.add.prompt">
+        <source/>
+        <translation>Muster:</translation>
+     </message>
+
+     <message id="excludepatternsdialog.dialog.remove.title">
+        <source/>
+        <translation>Muster löschen</translation>
+     </message>
+     <message id="excludepatternsdialog.dialog.remove.prompt">
+        <source/>
+        <comment>%1 = Pattern</comment>
+        <translation>Wirklich folgendes Muster löschen:
+
+%1</translation>
+     </message>
+
+     <message id="excludepatternsdialog.dialog.modify.title">
+        <source/>
+        <translation>Muster ändern</translation>
+     </message>
+     <message id="excludepatternsdialog.dialog.modify.prompt">
+        <source/>
+        <translation>Muster:</translation>
      </message>
 </context>
 

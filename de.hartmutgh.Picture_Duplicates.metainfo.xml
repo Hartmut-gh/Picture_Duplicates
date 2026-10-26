@@ -124,6 +124,15 @@
   <url type="homepage">https://.com/</url>
 
   <releases>
+    <release version="1.0.4" date="2026-10-25">
+      <description>
+        <p>Added: Exclusion patterns for (sub-)folders</p>
+        <p>Added: Button to reread folder list</p>
+        <p xml:lang="de">Hinzugefügt: Ausschluss-Muster für (Unter-)Verzeichnisse</p>
+        <p xml:lang="de">Hinzugefügt: Button zum Neu-Einlesen der Verzeichnis-Liste</p>
+      </description>
+    </release>
+
     <release version="1.0.3" date="2026-10-05">
       <description>
         <p>Improved: Progress label width is adjusted to the longest text of the selected language</p>

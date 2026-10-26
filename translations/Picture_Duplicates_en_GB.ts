@@ -60,6 +60,15 @@
         <translation>Delete Set</translation>
     </message>
 
+    <message id="mainwindow.button.ExclPattern">
+        <source/>
+        <translation>Exclude Patterns</translation>
+    </message>
+    <message id="mainwindow.button.RereadFolders">
+        <source/>
+        <translation>Reread Folders</translation>
+    </message>
+
     <message id="mainwindow.button.findDupl">
         <source/>
         <translation>Find Duplicates</translation>
@@ -683,6 +692,63 @@ This programm version might not handle this DB properly.</translation>
      <message id="nomanualparametersdialog.radioButton.rbDesc">
         <source/>
         <translation>Descending</translation>
+     </message>
+</context>
+
+
+<!-- ===== excludepatternsdialog ===== -->
+<context>
+     <message id="excludepatternsdialog.title">
+        <source/>
+        <translation>Exclude Patterns</translation>
+     </message>
+
+     <message id="excludepatternsdialog.help">
+        <source/>
+        <translation>&lt;i&gt;Hint: &lt;b&gt;^&lt;/b&gt; marks the line begin, &lt;b&gt;$&lt;/b&gt; the line end.&lt;/i&gt;</translation>
+     </message>
+
+     <message id="excludepatternsdialog.button.add">
+        <source/>
+        <translation>Add</translation>
+     </message>
+     <message id="excludepatternsdialog.button.remove">
+        <source/>
+        <translation>Remove</translation>
+     </message>
+     <message id="excludepatternsdialog.button.modify">
+        <source/>
+        <translation>Modify</translation>
+     </message>
+
+     <message id="excludepatternsdialog.dialog.add.title">
+        <source/>
+        <translation>Add Pattern</translation>
+     </message>
+     <message id="excludepatternsdialog.dialog.add.prompt">
+        <source/>
+        <translation>Pattern:</translation>
+     </message>
+
+     <message id="excludepatternsdialog.dialog.remove.title">
+        <source/>
+        <translation>Remove Pattern</translation>
+     </message>
+     <message id="excludepatternsdialog.dialog.remove.prompt">
+        <source/>
+        <comment>%1 = Pattern</comment>
+        <translation>Really remove the following pattern:
+
+%1</translation>
+     </message>
+
+     <message id="excludepatternsdialog.dialog.modify.title">
+        <source/>
+        <translation>Modify Pattern</translation>
+     </message>
+     <message id="excludepatternsdialog.dialog.modify.prompt">
+        <source/>
+        <translation>Pattern:</translation>
      </message>
 </context>
 

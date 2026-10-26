@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "nomanualparametersdialog.h"
+#include "excludepatternsdialog.h"
 // #include "./ui_mainwindow.h"
 
 // #include <algorithm>
@@ -99,6 +100,9 @@ MainWindow::MainWindow(QString v, QWidget *parent)
     btnCloneSet  = new QPushButton(qtTrId("mainwindow.button.duplSet"));  btnCloneSet->setStyleSheet("QPushButton { padding: 3px 10px; }" );
     btnDeleteSet = new QPushButton(qtTrId("mainwindow.button.delSet"));   btnDeleteSet->setStyleSheet("QPushButton { padding: 3px 10px; }" );
 
+    btnExcludePattern = new QPushButton(qtTrId("mainwindow.button.ExclPattern"));   btnNewSet->setStyleSheet("QPushButton { padding: 3px 10px; }" );
+    btnRereadFolders  = new QPushButton(qtTrId("mainwindow.button.RereadFolders")); btnNewSet->setStyleSheet("QPushButton { padding: 3px 10px; }" );
+
     btnAddFolder    = new QPushButton(qtTrId("mainwindow.button.addFolder"));
     btnRemoveFolder = new QPushButton(qtTrId("mainwindow.button.remFolder"));
 
@@ -124,10 +128,12 @@ MainWindow::MainWindow(QString v, QWidget *parent)
     leftLayout->addWidget(btnNewSet);
     leftLayout->addWidget(btnCloneSet);
     leftLayout->addWidget(btnDeleteSet);
+    leftLayout->addSpacing(30);
+    leftLayout->addWidget(btnExcludePattern);
+    leftLayout->addWidget(btnRereadFolders);
 
     // MITTE Rechts (Button) - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     btnFindDuplicates = new QPushButton(qtTrId("mainwindow.button.findDupl"));
-
     btnFindDuplicates->setStyleSheet("QPushButton { padding: 3px 10px; }" );
 
     // Rechts daneben: version label
@@ -658,6 +664,12 @@ MainWindow::MainWindow(QString v, QWidget *parent)
     connect(btnDeleteSet, &QPushButton::clicked,
             this, &MainWindow::deleteSet);
 
+    connect(btnExcludePattern, &QPushButton::clicked,
+            this, &MainWindow::manageExcludePatterns);
+
+    connect(btnRereadFolders, &QPushButton::clicked,
+            this, &MainWindow::rereadFolders);
+
     connect(btnFindDuplicates, &QPushButton::clicked,
             this, &MainWindow::startStopScanAndFind);
 
@@ -935,7 +947,7 @@ void MainWindow::updateLabel5Pos()
     int x = margin + ratio * usableWidth;
 
     value5Label->move(x - value5Label->width()/2, 0);
-};
+}
 
 // --------------------------------------------------------------------------------------------------------------
 bool MainWindow::eventFilter(QObject *obj, QEvent *event)
@@ -961,6 +973,35 @@ bool MainWindow::eventFilter(QObject *obj, QEvent *event)
 }
 
 // -------------------------------------------------------------------------------------------------------------
+static QString excludePatternSortKey(const QString &pattern)
+{
+    QString key = pattern;
+
+    // Äußere Regex-Anker entfernen
+    if (key.startsWith('^'))
+        key.remove(0, 1);
+
+    if (key.endsWith('$'))
+        key.chop(1);
+
+    // "- " am Anfang entfernen
+    if (key.startsWith("- "))
+        key.remove(0, 2);
+
+    // Führende Leerzeichen entfernen, damit z.B.
+    // " away " und "^away " zusammen gruppiert werden
+    key = key.trimmed();
+
+    // Führende Anführungszeichen sind Teil deiner
+    // Pattern-Syntax, sollen aber die Gruppierung
+    // nach dem eigentlichen Namen nicht verhindern.
+    while (key.startsWith('"'))
+        key.remove(0, 1);
+
+    return key;
+}
+
+// -------------------------------------------------------------------------------------------------------------
 void MainWindow::loadSettingsPart1()
 {
     m_updating = true;
@@ -980,6 +1021,32 @@ void MainWindow::loadSettingsPart1()
 
     cannyDiffLowerLimit = settings.value("Program/cannyDiffLowerLimit", cannyDiffLowerLimit).toFloat();
     cannyDiffUpperLimit = settings.value("Program/cannyDiffUpperLimit", cannyDiffUpperLimit).toFloat();
+
+    excludePatterns.clear();
+    settings.beginGroup("ExcludePatterns");
+    QStringList keys = settings.allKeys();
+    for (auto &k : keys)
+    {
+        QString tmp = settings.value(k, "").toString();
+        excludePatterns.append(tmp);
+    }
+
+    std::sort(excludePatterns.begin(), excludePatterns.end(), [](const QString &a, const QString &b)
+              {
+                  const QString keyA = excludePatternSortKey(a);
+                  const QString keyB = excludePatternSortKey(b);
+
+                  const bool aStartsWithCaret = a.startsWith('^');
+                  const bool bStartsWithCaret = b.startsWith('^');
+
+                  if (keyA != keyB)
+                      return keyA < keyB;
+                  if (aStartsWithCaret != bStartsWithCaret)
+                      return aStartsWithCaret;
+                  return a < b;
+              });
+
+    settings.endGroup();  // ExcludePatterns
 }
 
 // -------------------------------------------------------------------------------------------------------------
@@ -1059,15 +1126,32 @@ void MainWindow::loadSettingsPart2()
 }
 
 // -------------------------------------------------------------------------------------------------------------
+bool MainWindow::isExcludedFolder(const QString &folderName, const QStringList &excludePatterns)
+{
+    for (const QString &pattern : excludePatterns) {
+        const QRegularExpression regex(pattern);
+
+        if (!regex.isValid())
+            continue;
+
+        if (regex.match(folderName).hasMatch())
+            return true;
+    }
+
+    return false;
+}
+
+// -------------------------------------------------------------------------------------------------------------
 void MainWindow::syncWithFilesystem(QVector<FolderSet> &sets)
 {
     for (FolderSet &set : sets)
     {
         QVector<FolderNode> updated;
+        updated.clear();
 
         for (FolderNode &root : set.roots)
         {
-            if (!QDir(root.path).exists())
+            if (!QDir(root.path).exists() || isExcludedFolder(QFileInfo(root.path).fileName(), excludePatterns))
                 continue; // ❌ löschen inkl. Subtree
 
             syncNode(root);
@@ -1083,7 +1167,7 @@ void MainWindow::syncWithFilesystem(QVector<FolderSet> &sets)
 void MainWindow::syncNode(FolderNode &node)
 {
     QDir dir(node.path);
-    if (!dir.exists())
+    if (!dir.exists() || isExcludedFolder(QFileInfo(node.path).fileName(), excludePatterns))
         return;
 
     // Find the number of picture files
@@ -1106,7 +1190,8 @@ void MainWindow::syncNode(FolderNode &node)
     // 1. echte vorhandene Pfade sammeln
     QSet<QString> actual;
     for (const QFileInfo &info : std::as_const(subdirs))
-        actual.insert(info.filePath());
+        if (!isExcludedFolder(QFileInfo(info.filePath()).fileName(), excludePatterns))
+            actual.insert(info.filePath());
 
     // 2. neue children hinzufügen
     QSet<QString> existing;
@@ -1115,7 +1200,7 @@ void MainWindow::syncNode(FolderNode &node)
 
     for (const QFileInfo &info : std::as_const(subdirs))
     {
-        if (!existing.contains(info.filePath()))
+        if (!existing.contains(info.filePath()) && !isExcludedFolder(QFileInfo(info.filePath()).fileName(), excludePatterns))
         {
             FolderNode newNode;
             newNode.path = info.filePath();
@@ -1130,7 +1215,7 @@ void MainWindow::syncNode(FolderNode &node)
 
     for (FolderNode &child : node.children)
     {
-        if (!actual.contains(child.path))
+        if (!actual.contains(child.path) || isExcludedFolder(QFileInfo(child.path).fileName(), excludePatterns))
         {
             continue; // ❌ entfernt verschwundene Ordner
         }
@@ -1215,6 +1300,15 @@ void MainWindow::saveSettings()
     settings.setValue("lastSet", currentSetting);
     settings.setValue("scoreLimit",  (int)(scoreLimit * 100) );
     settings.endGroup(); // Program
+
+    settings.beginGroup("ExcludePatterns");
+    settings.remove("");
+    for (int i = 0; i < excludePatterns.size(); ++i)
+    {
+        settings.setValue(QString::number(i), excludePatterns[i]);
+    }
+    settings.endGroup();  // ExcludePatterns
+
 
     settings.beginGroup("sets");
     settings.remove("");
@@ -1680,7 +1774,9 @@ void MainWindow::deleteSet()
     setCombo->removeItem(index);
 
     if (m_sets.isEmpty())
+    {
         m_currentSetIndex = -1;
+    }
     else {
         m_currentSetIndex--;
         if (m_currentSetIndex >= 0)
@@ -1690,16 +1786,80 @@ void MainWindow::deleteSet()
 
     rebuildTree();
 
-    if (m_currentSetIndex >= 0) {
+    if (m_currentSetIndex >= 0)
+    {
         currentSetting = m_sets[m_currentSetIndex].name;
+        btnAddFolder->setEnabled(true);
+        btnRemoveFolder->setEnabled(true);
+        btnCloneSet->setEnabled(true);
+        btnDeleteSet->setEnabled(true);
+        btnRereadFolders->setEnabled(true);
+        btnFindDuplicates->setEnabled(true);
     } else {
         currentSetting = "";
         btnAddFolder->setEnabled(false);
         btnRemoveFolder->setEnabled(false);
         btnCloneSet->setEnabled(false);
         btnDeleteSet->setEnabled(false);
+        btnRereadFolders->setEnabled(false);
+        btnFindDuplicates->setEnabled(false);
     }
     saveSettings();
+}
+
+// -------------------------------------------------------------------------------------------------------------
+void MainWindow::manageExcludePatterns()
+{
+    bool changed = false;
+
+    const bool accepted =
+        ExcludePatternsDialog::editPatterns(
+            excludePatterns,
+            &changed,
+            this);
+
+    if (!accepted) {
+        return;
+    }
+
+    if (changed)
+    {
+        std::sort(excludePatterns.begin(), excludePatterns.end(), [](const QString &a, const QString &b)
+                  {
+                      const QString keyA = excludePatternSortKey(a);
+                      const QString keyB = excludePatternSortKey(b);
+
+                      if (keyA != keyB)
+                          return keyA < keyB;
+                      return a < b;
+                  });
+
+        QSettings settings("DuplicateFinder", "DuplicateFinder");
+        settings.beginGroup("ExcludePatterns");
+        settings.remove("");
+        for (int i = 0; i < excludePatterns.size(); ++i)
+        {
+            settings.setValue(QString::number(i), excludePatterns[i]);
+        }
+        settings.endGroup();  // ExcludePatterns
+
+        rereadFolders();
+    }
+}
+
+// -------------------------------------------------------------------------------------------------------------
+void MainWindow::rereadFolders()
+{
+    m_updating = true;
+
+    syncWithFilesystem(m_sets);
+
+    rebuildTree(false);
+
+    QString tmp = qtTrId("mainwindow.table.colImages.withNumber").arg(QLocale().toString(countAllPictures()));
+    folderModel->setHeaderData(1, Qt::Horizontal, tmp);
+
+    m_updating = false;
 }
 
 // -------------------------------------------------------------------------------------------------------------
@@ -4894,13 +5054,16 @@ void MainWindow::setButtonState(bool newState, bool all)
     {
         setCombo->setEnabled(newState);
         btnNewSet->setEnabled(newState);
-        btnCloneSet->setEnabled(newState);
-        btnDeleteSet->setEnabled(newState);
+        btnCloneSet->setEnabled(newState && (!m_sets.isEmpty()));
+        btnDeleteSet->setEnabled(newState && (!m_sets.isEmpty()));
 
-        btnAddFolder->setEnabled(newState);
-        btnRemoveFolder->setEnabled(newState);
+        btnExcludePattern->setEnabled(newState);
+        btnRereadFolders->setEnabled(newState && (!m_sets.isEmpty()));
 
-        btnFindDuplicates->setEnabled(newState);
+        btnAddFolder->setEnabled(newState && (!m_sets.isEmpty()));
+        btnRemoveFolder->setEnabled(newState && (!m_sets.isEmpty()));
+
+        btnFindDuplicates->setEnabled(newState && (!m_sets.isEmpty()));
         btnCleanDB->setEnabled(newState);
         btnManual->setEnabled(newState);
         btnLanguage->setEnabled(newState);
@@ -5552,6 +5715,8 @@ void MainWindow::retranslateUi()
         btnNewSet->setText(qtTrId("mainwindow.button.newSet"));
         btnCloneSet->setText(qtTrId("mainwindow.button.duplSet"));
         btnDeleteSet->setText(qtTrId("mainwindow.button.delSet"));
+        btnExcludePattern->setText(qtTrId("mainwindow.button.ExclPattern"));
+        btnRereadFolders->setText(qtTrId("mainwindow.button.RereadFolders"));
         btnAddFolder->setText(qtTrId("mainwindow.button.addFolder"));
         btnRemoveFolder->setText(qtTrId("mainwindow.button.remFolder"));
         btnFindDuplicates->setText(qtTrId("mainwindow.button.findDupl"));

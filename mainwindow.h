@@ -132,6 +132,8 @@ private slots:
     void createNewSet();
     void cloneSet();
     void deleteSet();
+    void manageExcludePatterns();
+    void rereadFolders();
     void onSetChanged(int index);
     void onApply();
     void onReset();
@@ -157,6 +159,9 @@ private:
     QPushButton *btnNewSet;
     QPushButton *btnCloneSet;
     QPushButton *btnDeleteSet;
+
+    QPushButton *btnExcludePattern;
+    QPushButton *btnRereadFolders;
 
     QPushButton *btnFindDuplicates;
     QPushButton *btnCleanDB;
@@ -218,6 +223,8 @@ private:
 
     QVector<int> rootsToBeRemoved;
 
+    QStringList excludePatterns;
+
     bool m_updating = false; // wichtig gegen Rekursion
     bool scanActive = false;
     bool stopScan   = false;
@@ -276,6 +283,7 @@ private:
 
     void syncNode(FolderNode &node);
     void syncWithFilesystem(QVector<FolderSet> &sets);
+    bool isExcludedFolder(const QString &folderName, const QStringList &excludePatterns);
 
     bool setNameExists(const QString &name);
     void reloadSetNames();
