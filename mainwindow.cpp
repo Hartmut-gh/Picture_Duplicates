@@ -3305,10 +3305,13 @@ void MainWindow::CalculateDuplicateList(bool newData) {
 
     // Fertig, wenn keine Duplikate gefunden ----------------------------------------------------------------------------------------------------------
     if (nbrDupl == 0) {
-        if (!m_duplicateView)
+        if (!m_duplicateView) {
             QMessageBox::information(this, qtTrId("mainwindow.output.info"),
                                      qtTrId("mainwindow.output.info.noDupl"));
-
+            scanActive = false;
+            stopScan   = true;
+            setButtonState(true, true);
+        }
         else {
             QMessageBox::StandardButton reply =
                 QMessageBox::question(this, qtTrId("mainwindow.output.info"),
