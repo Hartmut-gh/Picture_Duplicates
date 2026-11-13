@@ -213,6 +213,13 @@
   <url type="homepage">https://github.com/Hartmut-gh/Picture_Duplicates/</url>
 
   <releases>
+    <release version="1.0.6" date="2026-11-13">
+      <description>
+        <p>Corrected: Order of image in one group prioritizes now: Reference image, parent of group, longest list, biggest image, biggest filesize</p>
+        <p xml:lang="de">Korrigiert: Reihenfolge innerhalb einer Gruppe priorisiert nun: Referenzbild, Vater der Gruppe, längste Liste, größtes Bild, größte Datei</p>
+      </description>
+    </release>
+
     <release version="1.0.5" date="2026-11-11">
       <description>
         <p>Corrected: If no duplicates found, the buttons become active again</p>

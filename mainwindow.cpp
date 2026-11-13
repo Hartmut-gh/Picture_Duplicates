@@ -3484,35 +3484,61 @@ void MainWindow::CalculateDuplicateList(bool newData) {
         auto &f = duplImages[fIdx];
 
         // First check whether any Reference or Parent
-        int  refImg      = f.referenceImg? fIdx : -1;
-        int  parentImg   = f.parentImg   ? fIdx : -1;
-        int  bigImg      = -1;
-        long bigImgSize  = (long)f.height * f.width;
-        int  maxListe    = -1;
-        int  maxListSize = f.duplIndices.size();
+        int  refImg       = f.referenceImg? fIdx : -1;
+        int  parentImg    = f.parentImg   ? fIdx : -1;
+        int  parentIdx    = f.parentIdx;
+        int  parentOfList = 0;
+        int  bigImg       = -1;
+        long bigImgSize   = (long)f.height * f.width;
+        int  bigSize       = -1;
+        auto bigFileSize  = allFiles[f.indexImg].size;
+        int  maxListe     = -1;  // mit sich selbst anfangend
+        int  maxListSize  = f.duplIndices.size();
         // !!!!! -> Finde das größte Bild !!! -> Hat Vorrang vor Listengröße !!!!!!
 
         for (auto &r : f.duplIndices) {
             if (duplImages[r].referenceImg && refImg    == -1) refImg    = r;
             if (duplImages[r].parentImg    && parentImg == -1) parentImg = r;
+            if ((parentOfList == 0) && (fIdx      == duplImages[r].parentIdx)) parentOfList =  1;
+            if ((parentOfList == 0) && (parentIdx == duplImages[r].indexImg )) parentOfList = -1;
 
             if ((duplImages[r].height * duplImages[r].width) > bigImgSize) {
                 bigImgSize  = (long)duplImages[r].height * duplImages[r].width;
                 bigImg      = r;
+            }
+            else if ((duplImages[r].height * duplImages[r].width) < bigImgSize && bigImg == -1) {
+                bigImg = fIdx;
+            }
+
+            if (allFiles[duplImages[r].indexImg].size > bigFileSize) {
+                bigFileSize = allFiles[duplImages[r].indexImg].size;
+                bigSize     = r;
+            }
+            else if (allFiles[duplImages[r].indexImg].size < bigFileSize && bigSize == -1) {
+                bigSize = fIdx;
             }
 
             if (duplImages[r].duplIndices.size() > maxListSize) {
                 maxListSize = duplImages[r].duplIndices.size();
                 maxListe    = r;
             }
+            else if (duplImages[r].duplIndices.size() < maxListSize && maxListe == -1) {
+                maxListe = fIdx;
+            }
+
         }
 
-        int selectedIndex = (refImg    >= 0)? refImg :
-                            (parentImg >= 0)? parentImg :
+        int selectedIndex = (f.duplIndices.size() == 0)? -1 :
+                            (refImg    >= 0)? refImg :
+                            (parentOfList == -1)? -1 :
+                            (maxListe  >= 0)? maxListe :
                             (bigImg    >= 0)? bigImg :
-                            (maxListe  >= 0)? maxListe : -1;
+                            (bigSize   >= 0)? bigSize : fIdx
+//                            (parentImg >= 0)? parentImg :
+                            ;
 
-        if (selectedIndex != -1) {
+//        if (selectedIndex != -1) {
+        if (selectedIndex == fIdx) {
             for (auto &r : f.duplIndices) {
                 // Delete in the lists of the others
                 for (int i=duplImages[r].duplIndices.size() - 1; i >= 0; --i) {
