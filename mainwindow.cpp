@@ -3814,12 +3814,12 @@ void MainWindow::ShowManualDuplicateList(bool newData)
 
         scanActive = false;
         stopScan   = true;
-        setButtonState(true, true);
+        setButtonState(true, true, true);
 
         return;
     }
 
-    // Abfragen nach anzuzeigenden Listengröße und Sortierung
+    // Abfragen nach anzuzeigender Listengröße und Sortierung
     if (newData)
     {
         auto *dlg = new noManualParametersDialog(&noManualSort, &noManualSortDir, &noManualListStart, &noManualListEnd, imageDupl.size(), this);
@@ -3827,7 +3827,7 @@ void MainWindow::ShowManualDuplicateList(bool newData)
         {
             scanActive = false;
             stopScan   = true;
-            setButtonState(true, true);
+            setButtonState(true, true, true);
 
             return;
         }
@@ -3928,7 +3928,7 @@ void MainWindow::ShowManualDuplicateList(bool newData)
 
                 scanActive = false;
                 stopScan   = true;
-                setButtonState(true, true);
+                setButtonState(true, true, true);
             });
 
     connect(m_duplicateView, &DuplicateViewWidget::refreshList,
@@ -3980,7 +3980,7 @@ void MainWindow::FetchManualDuplicateList()
     // Absichern gegen weitere UI Aktionen ------------------------------------------------------------------------------------------------------------
     scanActive = true;
     stopScan   = false;
-    setButtonState(false, true);
+    setButtonState(false, true, true);
 
     // use 'pairs' to store manual Duplicates pairs
     pairs.clear();
@@ -4095,7 +4095,7 @@ void MainWindow::FetchManualDuplicateList()
 
     scanActive = false;
     stopScan   = true;
-    setButtonState(true, false);
+    setButtonState(true, false, true);
 
 }
 
@@ -5077,7 +5077,7 @@ void MainWindow::noDuplicates(int clusterIndex, int itemIndex, int imageBoxType)
 }
 
 // -------------------------------------------------------------------------------------------------------------
-void MainWindow::setButtonState(bool newState, bool all)
+void MainWindow::setButtonState(bool newState, bool all, bool startbtn)
 {
     if (all)
     {
@@ -5092,7 +5092,9 @@ void MainWindow::setButtonState(bool newState, bool all)
         btnAddFolder->setEnabled(newState && (!m_sets.isEmpty()));
         btnRemoveFolder->setEnabled(newState && (!m_sets.isEmpty()));
 
-        btnFindDuplicates->setEnabled(newState && (!m_sets.isEmpty()));
+        if (startbtn)
+            btnFindDuplicates->setEnabled(newState && (!m_sets.isEmpty()));
+
         btnCleanDB->setEnabled(newState);
         btnManual->setEnabled(newState);
         btnLanguage->setEnabled(newState);
@@ -5110,7 +5112,7 @@ void MainWindow::setButtonState(bool newState, bool all)
 // -------------------------------------------------------------------------------------------------------------
 void MainWindow::cleanDB()
 {
-    setButtonState(false, true);
+    setButtonState(false, true, true);
 
     long pageSize  = 0;
     long pageCount = 0;
@@ -5119,19 +5121,19 @@ void MainWindow::cleanDB()
     long freeSpace;
     bool vacuum = false;
 
-    setButtonState(false, true);
+    setButtonState(false, true, true);
 
     auto reply = QMessageBox::question(this, qtTrId("mainwindow.output.confirm"),
                                              qtTrId("mainwindow.output.confirm.cleanDB"));
     if (reply != QMessageBox::Yes) {
-        setButtonState(true, true);
+        setButtonState(true, true, true);
         return;
     }
 
     QSqlDatabase db = QSqlDatabase::database("PictureDBConnection");
     if (!db.isOpen()) {
         qDebug() << "DB is not open!";
-        setButtonState(true, true);
+        setButtonState(true, true, true);
         return;
     }
 
@@ -5147,7 +5149,7 @@ void MainWindow::cleanDB()
         {
             QMessageBox::warning(this, qtTrId("mainwindow.output.error"),
                                        qtTrId("mainwindow.output.error.readTableFiles").arg(q.lastError().text()));
-            setButtonState(true, true);
+            setButtonState(true, true, true);
             return;
         }
 
@@ -5178,7 +5180,7 @@ void MainWindow::cleanDB()
                 qDebug() << "Could not start transaction";
                 QMessageBox::warning(this, qtTrId("mainwindow.output.error"),
                                            qtTrId("mainwindow.output.error.DBTransaction"));
-                setButtonState(true, true);
+                setButtonState(true, true, true);
                 return;
             }
             q.prepare("DELETE FROM Files WHERE id = :id");
@@ -5199,7 +5201,7 @@ void MainWindow::cleanDB()
                                                      .arg(id)
                                                      .arg(q.lastError().text()));
                     db.rollback();
-                    setButtonState(true, true);
+                    setButtonState(true, true, true);
                     return;
                 }
             }
@@ -5219,7 +5221,7 @@ void MainWindow::cleanDB()
         )")) {
             QMessageBox::warning(this, qtTrId("mainwindow.output.error"),
                                        qtTrId("mainwindow.output.error.readTableFiles").arg(q.lastError().text()));
-            setButtonState(true, true);
+            setButtonState(true, true, true);
             return;
         }
 
@@ -5240,7 +5242,7 @@ void MainWindow::cleanDB()
             if (!db.transaction()) {
                 qDebug() << "Could not start transaction";
                 QMessageBox::warning(this, qtTrId("mainwindow.output.error"), qtTrId("mainwindow.output.error.DBTransaction"));
-                setButtonState(true, true);
+                setButtonState(true, true, true);
                 return;
             }
             q.prepare("DELETE FROM Files WHERE id = :id");
@@ -5261,7 +5263,7 @@ void MainWindow::cleanDB()
                                                     .arg(id)
                                                     .arg(q.lastError().text()));
                     db.rollback();
-                    setButtonState(true, true);
+                    setButtonState(true, true, true);
                     return;
                 }
             }
@@ -5281,7 +5283,7 @@ void MainWindow::cleanDB()
         )")) {
             QMessageBox::warning(this, qtTrId("mainwindow.output.error"),
                                        qtTrId("mainwindow.output.error.readTableFeatures").arg(q.lastError().text()));
-            setButtonState(true, true);
+            setButtonState(true, true, true);
             return;
         }
 
@@ -5312,7 +5314,7 @@ void MainWindow::cleanDB()
         )")) {
             QMessageBox::warning(this, qtTrId("mainwindow.output.error"),
                                        qtTrId("mainwindow.output.error.readTableScores").arg(q.lastError().text()));
-            setButtonState(true, true);
+            setButtonState(true, true, true);
             return;
         }
 
@@ -5339,7 +5341,7 @@ void MainWindow::cleanDB()
         if (check.next()) {
             pageSize = check.value(0).toLongLong();
         } else {
-            setButtonState(true, true);
+            setButtonState(true, true, true);
             return;
         }
 
@@ -5348,7 +5350,7 @@ void MainWindow::cleanDB()
         if (check.next()) {
             pageCount = check.value(0).toLongLong();
         } else {
-            setButtonState(true, true);
+            setButtonState(true, true, true);
             return;
         }
 
@@ -5357,7 +5359,7 @@ void MainWindow::cleanDB()
         if (check.next()) {
             freeCount = check.value(0).toLongLong();
         } else {
-            setButtonState(true, true);
+            setButtonState(true, true, true);
             return;
         }
 
@@ -5397,13 +5399,13 @@ void MainWindow::cleanDB()
             QMessageBox::information(this, qtTrId("mainwindow.output.error"),
                                            qtTrId("mainwindow.output.error.vacuum").arg(q.lastError().text()));
 
-            setButtonState(true, true);
+            setButtonState(true, true, true);
             return;
         }
     }
 
     prepareProgress(qtTrId("mainwindow.label.progressTask.Idle"), -1, "black", "black");
-    setButtonState(true, true);
+    setButtonState(true, true, true);
 }
 
 // -------------------------------------------------------------------------------------------------------------

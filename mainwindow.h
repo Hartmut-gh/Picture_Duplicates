@@ -358,7 +358,7 @@ private:
     void prepareProgress(QString text, qint64 nbr, QString colorText, QString colorBar);
 
     void estimatedTime(qint64 done, qint64 volume);
-    void setButtonState(bool newState, bool all);
+    void setButtonState(bool newState, bool all, bool startbtn = false);
 
     void collectedExcludedSameFolders(const QVector<FolderNode> &fn);
 

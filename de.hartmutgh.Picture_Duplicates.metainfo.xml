@@ -124,6 +124,13 @@
   <url type="homepage">https://.com/</url>
 
   <releases>
+    <release version="1.0.7" date="2027-01-01">
+      <description>
+        <p>Corrected: 'Clean DB' or 'Manual-Duplicate-List' deactivate the 'Start Scan' button now</p>
+        <p xml:lang="de">Korrigiert: 'CleanDB' starten' und 'Manuelle-Kein-Duplikat Liste' deaktivieren den 'Finde Duplikate' button</p>
+      </description>
+    </release>
+
     <release version="1.0.6" date="2026-11-13">
       <description>
         <p>Corrected: Order of image in one group prioritizes now: Reference image, parent of group, longest list, biggest image, biggest filesize</p>
